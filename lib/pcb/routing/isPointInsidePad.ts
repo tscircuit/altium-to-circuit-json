@@ -5,6 +5,7 @@ import {
   rotateDEG,
   translate,
 } from "transformation-matrix"
+import { isRectangularShape, normalizeShape } from "../pads"
 import { isPointInsidePill } from "./isPointInsidePill"
 
 /**
@@ -27,12 +28,21 @@ export function isPointInsidePad(
   const padPoint = applyToPoint(pcbToPadTransform, point)
   const halfWidth = geometry.widthMils / 2
   const halfHeight = geometry.heightMils / 2
-  const shape = geometry.shape.toUpperCase()
+  const shape = normalizeShape(geometry.shape)
 
   if (["CIRCLE", "OVAL", "ROUND"].includes(shape)) {
     return isPointInsidePill({ halfHeight, halfWidth, point: padPoint })
   }
-  if (!["RECT", "RECTANGLE", "ROUNDEDRECTANGLE", "ROUNDRECT"].includes(shape)) {
+  if (shape.includes("OCTAGON")) {
+    const chamfer = Math.min(geometry.widthMils, geometry.heightMils) / 4
+    return (
+      Math.abs(padPoint.x) <= halfWidth &&
+      Math.abs(padPoint.y) <= halfHeight &&
+      Math.abs(padPoint.x) + Math.abs(padPoint.y) <=
+        halfWidth + halfHeight - chamfer
+    )
+  }
+  if (!isRectangularShape(shape)) {
     return false
   }
 
