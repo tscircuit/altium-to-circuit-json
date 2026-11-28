@@ -3,6 +3,7 @@ import type { PcbCopperText } from "circuit-json"
 import { milsToMillimeters, toMillimeterPoint } from "../geometry"
 import { getPcbComponentIdForRecord } from "../identifiers"
 import type { PcbConversionContext } from "../model"
+import { isHiddenPcbComponentText } from "../silkscreen"
 import { mapTextAnchor } from "./mapTextAnchor"
 import { resolvePcbTextSpecialStrings } from "./resolvePcbTextSpecialStrings"
 
@@ -16,14 +17,31 @@ export function convertPcbCopperText({
   recordIndex: number
 }): PcbCopperText | undefined {
   if (!record.position || !record.text) return undefined
-  const { layerMap, options } = context
+  const { document, layerMap, options } = context
   const layer = layerMap.getLayer(record.layer)
   if (!layer) return undefined
+  if (isHiddenPcbComponentText({ document, record })) return undefined
+  const component = document.getComponentForRecord(record)
+  const specialString = record.text.trim().toLowerCase()
+  if (
+    (specialString === ".designator" &&
+      component?.getBoolean("NAMEON") === false) ||
+    (specialString === ".comment" &&
+      component?.getBoolean("COMMENTON") === false)
+  ) {
+    return undefined
+  }
+  const componentText =
+    specialString === ".designator"
+      ? component?.designator
+      : specialString === ".comment"
+        ? component?.comment
+        : record.text
   const text = resolvePcbTextSpecialStrings({
     layer: record.layer,
     layerMap,
     project: options.project,
-    text: record.text,
+    text: componentText ?? "",
   })
   if (!text) return undefined
   return {
