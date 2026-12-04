@@ -35,13 +35,14 @@ export function renderPowerPort({
     location,
     perpendicular: { x: -direction.y, y: direction.x },
   }
-  const style = Math.round(Number(record.getCaseInsensitive("STYLE") ?? 2))
+  const style = Math.round(Number(record.getCaseInsensitive("STYLE") ?? 0))
   const { elements, labelDistance } = renderPowerPortGraphics({
     color,
     index,
     powerPortGeometry,
     scale: context.scale,
     style,
+    isCrossSheetConnector: record.getBoolean("ISCROSSSHEETCONNECTOR") === true,
   })
   const text = record.getDecoded("TEXT") ?? record.getDecoded("NAME")
   if (
