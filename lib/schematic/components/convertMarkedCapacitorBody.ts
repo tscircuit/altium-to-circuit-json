@@ -1,6 +1,7 @@
 import {
   type AltiumRecord,
   AltiumSchArcRecord,
+  AltiumSchBezierRecord,
   AltiumSchDesignatorRecord,
   AltiumSchEllipticalArcRecord,
   AltiumSchLabelRecord,
@@ -29,7 +30,8 @@ export function convertMarkedCapacitorBody(
     records.some(
       (record) =>
         record instanceof AltiumSchArcRecord ||
-        record instanceof AltiumSchEllipticalArcRecord,
+        record instanceof AltiumSchEllipticalArcRecord ||
+        record instanceof AltiumSchBezierRecord,
     ) &&
     records.some(
       (record) =>

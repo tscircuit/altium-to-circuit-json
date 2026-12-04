@@ -1,6 +1,7 @@
 import {
   type AltiumRecord,
   AltiumSchArcRecord,
+  AltiumSchBezierRecord,
   AltiumSchEllipseRecord,
   AltiumSchEllipticalArcRecord,
   AltiumSchLineRecord,
@@ -39,6 +40,8 @@ export function convertOwnedCustomComponentBody(
       // example, a shunt reference's triangle, cathode bar, and reference lead).
       if (record instanceof AltiumSchPolygonRecord) return ["polygon"]
       if (record instanceof AltiumSchPolylineRecord) return ["polyline"]
+      if (record instanceof AltiumSchBezierRecord) return ["bezier"]
+      if (record.recordKind === "9") return ["pie"]
       return []
     }),
   )
@@ -49,7 +52,9 @@ export function convertOwnedCustomComponentBody(
       record instanceof AltiumSchEllipticalArcRecord ||
       record instanceof AltiumSchLineRecord ||
       record instanceof AltiumSchPolygonRecord ||
-      record instanceof AltiumSchPolylineRecord,
+      record instanceof AltiumSchPolylineRecord ||
+      record instanceof AltiumSchBezierRecord ||
+      record.recordKind === "9",
   ).length
   const hasFilledPolygon = records.some(
     (record) =>
@@ -70,7 +75,9 @@ export function convertOwnedCustomComponentBody(
       record instanceof AltiumSchEllipticalArcRecord ||
       record instanceof AltiumSchLineRecord ||
       record instanceof AltiumSchPolygonRecord ||
-      record instanceof AltiumSchPolylineRecord,
+      record instanceof AltiumSchPolylineRecord ||
+      record instanceof AltiumSchBezierRecord ||
+      record.recordKind === "9",
   )
   // A closed ellipse can be the complete body of a one-pin connector or
   // mounting hole. Do not mistake a circle decorating a rectangular IC for

@@ -38,7 +38,10 @@ export function getComponentBodyBounds(
     const corner = getCorner(record)
     if (location && corner) points.push(location, corner)
     points.push(...getSchematicRecordPoints(record))
-    if (record instanceof AltiumSchEllipseRecord && location) {
+    if (
+      (record instanceof AltiumSchEllipseRecord || record.recordKind === "9") &&
+      location
+    ) {
       const radiusX = Math.abs(
         getCoordinateOrFallback({ record, key: "RADIUS", fallback: 0 }),
       )
