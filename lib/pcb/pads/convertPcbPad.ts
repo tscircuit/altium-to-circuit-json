@@ -1,13 +1,9 @@
-import {
-  type AltiumPadRecord,
-  getAltiumPcbPadGeometry,
-  normalizeAltiumAngle,
-} from "altiumts"
+import { type AltiumPadRecord, getAltiumPcbPadGeometry } from "altiumts"
 import type { PcbHole, PcbPlatedHole, PcbSmtPad } from "circuit-json"
 import { createOctagonPoints, milsToMillimeters } from "../geometry"
 import { normalizeLayer, type PcbCopperLayerMap } from "../layers"
+import { convertNonPlatedPadHole } from "./convertNonPlatedPadHole"
 import { convertThroughHolePad } from "./convertThroughHolePad"
-import { isSlottedThroughHolePad } from "./isSlottedThroughHolePad"
 import { normalizeShape } from "./normalizeShape"
 
 export function convertPcbPad({
@@ -47,37 +43,14 @@ export function convertPcbPad({
     (width + 2 * soldermaskMargin <= 0 || height + 2 * soldermaskMargin <= 0)
 
   if (!geometry.plated && holeDiameter > 0) {
-    if (isSlottedThroughHolePad({ geometry, record })) {
-      const holeWidth = milsToMillimeters(
-        Math.max(geometry.slotLengthMils, geometry.holeSizeMils),
-      )
-      const ccwRotation = normalizeAltiumAngle(
-        geometry.ccwRotationDegrees + geometry.holeCcwRotationDegrees,
-      )
-      const slot = {
-        type: "pcb_hole" as const,
-        pcb_hole_id: `pcb_hole_${id}`,
-        hole_width: holeWidth,
-        hole_height: holeDiameter,
-        x,
-        y,
-      }
-      return ccwRotation === 0
-        ? { ...slot, hole_shape: "pill" }
-        : {
-            ...slot,
-            hole_shape: "rotated_pill",
-            ccw_rotation: ccwRotation,
-          }
-    }
-    return {
-      type: "pcb_hole",
-      pcb_hole_id: `pcb_hole_${id}`,
-      hole_shape: "circle",
-      hole_diameter: holeDiameter,
+    return convertNonPlatedPadHole({
+      geometry,
+      holeDiameter,
+      id,
+      record,
       x,
       y,
-    }
+    })
   }
 
   if (record.behavior === "through-hole" || holeDiameter > 0) {
