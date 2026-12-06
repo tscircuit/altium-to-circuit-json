@@ -70,6 +70,26 @@ export function convertThroughHolePad(
     }
   }
 
+  if (holeOffset.x !== 0 || holeOffset.y !== 0) {
+    return {
+      type: "pcb_plated_hole",
+      pcb_plated_hole_id: `pcb_plated_hole_${id}`,
+      shape: "circular_hole_with_rect_pad",
+      hole_shape: "circle",
+      pad_shape: "rect",
+      hole_diameter: Math.max(holeDiameter, MILS_TO_MILLIMETERS),
+      rect_pad_width: width,
+      rect_pad_height: height,
+      rect_border_radius: Math.min(width, height) / 2,
+      rect_ccw_rotation: geometry.ccwRotationDegrees,
+      hole_offset_x: milsToMillimeters(holeOffset.x),
+      hole_offset_y: milsToMillimeters(holeOffset.y),
+      x,
+      y,
+      layers,
+    }
+  }
+
   if (
     (shape === "ROUND" || shape === "CIRCLE" || shape === "OVAL") &&
     Math.abs(width - height) >= 0.0001
