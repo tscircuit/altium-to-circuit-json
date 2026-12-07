@@ -32,12 +32,24 @@ import {
 } from "../silkscreen"
 import { convertPcbCopperText, convertPcbMechanicalText } from "../text"
 import { convertPcbPadRecord } from "./convertPcbPadRecord"
+import { convertPcbSolderPasteRegion } from "./convertPcbSolderPasteRegion"
 import { convertPcbTrackRecord } from "./convertPcbTrackRecord"
 
 export function convertPcbRecords(context: PcbConversionContext): void {
   const { document, elements, layerMap, netContext, options } = context
   const routing = { layerMap, netContext }
   for (const [recordIndex, record] of document.records.entries()) {
+    if (record instanceof AltiumRegionRecord && options.includePads !== false) {
+      const paste = convertPcbSolderPasteRegion({
+        record,
+        recordIndex,
+        context,
+      })
+      if (paste) {
+        elements.push(paste)
+        continue
+      }
+    }
     const isKeepoutArc =
       record instanceof AltiumArcRecord &&
       (isKeepoutLayer(record.layer) || record.getBoolean("KEEPOUT") === true)

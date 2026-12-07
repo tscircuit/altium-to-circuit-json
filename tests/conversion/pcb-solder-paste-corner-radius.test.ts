@@ -34,7 +34,7 @@ beforeAll(async () => {
   ).toMatchSvgSnapshot(import.meta.path)
 })
 
-test.failing("rounded Altium SMT pads retain their paste radius and per-pad expansion", () => {
+test("rounded Altium SMT pads retain their paste radius and per-pad expansion", () => {
   const paste = output.filter((element) => element.type === "pcb_solder_paste")
   expect(paste).toHaveLength(4)
   expect(paste[0]).toMatchObject({
