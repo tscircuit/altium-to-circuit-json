@@ -23,7 +23,17 @@ export function convertPcbVia({
       `Invalid via copper layer span: ${record.startLayer} → ${record.endLayer}`,
     )
   }
-  const layers = startLayer === endLayer ? [startLayer] : [startLayer, endLayer]
+  const startLayerIndex = layerMap.layers.indexOf(startLayer)
+  const endLayerIndex = layerMap.layers.indexOf(endLayer)
+  const layers =
+    startLayerIndex >= 0 && endLayerIndex >= 0
+      ? layerMap.layers.slice(
+          Math.min(startLayerIndex, endLayerIndex),
+          Math.max(startLayerIndex, endLayerIndex) + 1,
+        )
+      : startLayer === endLayer
+        ? [startLayer]
+        : [startLayer, endLayer]
   const outerDiameter = milsToMillimeters(record.diameterMils ?? 20)
   const sourceNetId = netContext.getSourceNetId(record)
   const sourceTraceId = netContext.getSourceTraceId(record)
