@@ -1,11 +1,15 @@
+import { deduplicateSourceIdEntries } from "./deduplicateSourceIdEntries"
 import { getCanonicalSourceId } from "./getCanonicalSourceId"
+
+type SourceIdEntry = string
+type ReplacementTargetId = string
 
 export const replaceCircuitJsonSourceIds = ({
   circuitJsonNode,
   idReplacements,
 }: {
   circuitJsonNode: unknown
-  idReplacements: Map<string, string>
+  idReplacements: Map<SourceIdEntry, ReplacementTargetId>
 }): void => {
   if (!circuitJsonNode || typeof circuitJsonNode !== "object") return
 
@@ -19,15 +23,14 @@ export const replaceCircuitJsonSourceIds = ({
       continue
     }
     if (fieldName.endsWith("_ids") && Array.isArray(fieldEntry)) {
-      Reflect.set(circuitJsonNode, fieldName, [
-        ...new Set(
-          fieldEntry.map((id) =>
-            typeof id === "string"
-              ? getCanonicalSourceId({ id, idReplacements })
-              : id,
-          ),
-        ),
-      ])
+      Reflect.set(
+        circuitJsonNode,
+        fieldName,
+        deduplicateSourceIdEntries({
+          idEntries: fieldEntry,
+          idReplacements,
+        }),
+      )
       continue
     }
     replaceCircuitJsonSourceIds({
