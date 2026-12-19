@@ -20,7 +20,7 @@ export function wrapSchematicText({
     }
     const lines: string[] = []
     let line = ""
-    for (const word of paragraph.split(/\s+/u)) {
+    for (const word of paragraph.trim().split(/\s+/u).filter(Boolean)) {
       if (!line) line = word
       else if (
         estimateSchematicTextWidth({

@@ -21,7 +21,7 @@ export function getPcbDimensionProjection(
   const deltaY = referenceEnd.y - referenceStart.y
   const signedLengthMils = deltaX * axis.x + deltaY * axis.y
   const lengthMils = Math.abs(signedLengthMils)
-  if (lengthMils === 0) return undefined
+  if (!Number.isFinite(lengthMils) || lengthMils === 0) return undefined
 
   return {
     axis,

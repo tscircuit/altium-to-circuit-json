@@ -7,7 +7,13 @@ import {
 export function getArcPoints(record: AltiumArcRecord): AltiumPoint[] {
   const center = record.center
   const radius = record.radiusMils
-  if (!center || !radius) return []
+  if (
+    !center ||
+    radius === undefined ||
+    !Number.isFinite(radius) ||
+    radius <= 0
+  )
+    return []
   return approximateAltiumArc({
     center,
     radius,
