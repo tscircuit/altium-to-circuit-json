@@ -5,9 +5,13 @@ export function getFontFamily(
   record: AltiumRecord,
   context: SchematicContext,
 ): string {
-  const fontId = Math.max(
-    Math.round(Number(record.getCaseInsensitive("FONTID") ?? 1)),
-    1,
-  )
+  const rawFontId = record.getCaseInsensitive("FONTID")
+  const parsedFontId =
+    rawFontId !== undefined && rawFontId.trim() !== ""
+      ? Number(rawFontId)
+      : Number.NaN
+  const fontId = Number.isFinite(parsedFontId)
+    ? Math.max(Math.round(parsedFontId), 1)
+    : 1
   return context.sheetRecord?.getDecoded(`FONTNAME${fontId}`) ?? "Arial"
 }

@@ -10,7 +10,8 @@ export function removeClosingPoint({
 }): AltiumPoint[] {
   const first = points[0]
   const last = points.at(-1)
-  return first &&
+  return points.length > 1 &&
+    first &&
     last &&
     pointsApproximatelyEqual({ left: first, right: last, maxEndpointGapMils })
     ? points.slice(0, -1)

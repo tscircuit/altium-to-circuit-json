@@ -5,12 +5,18 @@ export function getFontSize(
   record: AltiumRecord,
   context: SchematicContext,
 ): number {
-  const fontId = Math.max(
-    Math.round(Number(record.getCaseInsensitive("FONTID") ?? 1)),
-    1,
-  )
-  return Math.max(
-    Number(context.sheetRecord?.getCaseInsensitive(`SIZE${fontId}`) ?? 9),
-    1,
-  )
+  const rawFontId = record.getCaseInsensitive("FONTID")
+  const parsedFontId =
+    rawFontId !== undefined && rawFontId.trim() !== ""
+      ? Number(rawFontId)
+      : Number.NaN
+  const fontId = Number.isFinite(parsedFontId)
+    ? Math.max(Math.round(parsedFontId), 1)
+    : 1
+  const rawSize = context.sheetRecord?.getCaseInsensitive(`SIZE${fontId}`)
+  const parsedSize =
+    rawSize !== undefined && rawSize.trim() !== ""
+      ? Number(rawSize)
+      : Number.NaN
+  return Number.isFinite(parsedSize) ? Math.max(parsedSize, 1) : 9
 }
